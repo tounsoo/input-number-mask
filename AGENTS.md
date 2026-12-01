@@ -8,10 +8,9 @@ This file is for anyone changing `@tounsoo/input-number-mask`, including agents.
 - A thread opens a ready pull request into `main`, gets CI green, and has a Gemini 4 Neon review subagent review it, at most 3 rounds.
 - Mike, Ben's engineering lead bot, merges only on Ben's word. Threads never merge or force-push, and do not edit `AGENTS.md`, `CLAUDE.md` or `.claude/` outside a pull request Ben approves.
 - Threads may use `gh` and the GitHub MCP tools.
-- Matt Pocock's skills (mattpocock-skills) are the workflow skills. This repo does not vendor them. Where the mattpocock-skills plugin is installed (the user's install, as on Ben's machine), a thread calls them from it, with the prefix.
+- Matt Pocock's skills (mattpocock-skills) are the workflow skills. This repo does not vendor them. Where the mattpocock-skills plugin is installed (the user's install, as on Ben's machine), a thread calls them from it, with the prefix. Where the plugin is missing, as in a Claude Code cloud session, a thread finds home as **Home repo** below says and takes `mattpocock-skills:<name>` to mean home's `.claude/skills/<name>/SKILL.md` on `main`: it reads that file and follows it. A missing plugin is no reason to skip a skill or the work.
   - A thread calls these, always with the prefix: `mattpocock-skills:tdd`, `mattpocock-skills:diagnosing-bugs`, `mattpocock-skills:code-review`, `mattpocock-skills:pr`, `mattpocock-skills:prototype`, `mattpocock-skills:codebase-design`, `mattpocock-skills:grilling`, `mattpocock-skills:domain-modeling` and `mattpocock-skills:research`. Write `mattpocock-skills:code-review` in full, because Claude Code has a built-in `code-review` of its own.
   - Ben or Mike types these as `/mattpocock-skills:<name>`: `grill-with-docs`, `to-spec`, `to-tickets`, `wayfinder`, `retro`, `implement`, `implement-spec`, `triage`, `setup-matt-pocock-skills` and `grill-me`. They are user-typed only, so a thread does not invoke them and does not claim it did.
-  - Where the plugin is missing, as in a Claude Code cloud session, find home as **Home repo** below says. Take `mattpocock-skills:<name>` to mean home's `.claude/skills/<name>/SKILL.md` on `main`: read it and follow it. A thread still runs only the first list above, and the second stays Ben's or Mike's. A missing plugin is no reason to skip a skill or the work.
   - Matt's set has no `verify` skill. This repo keeps its own in `.claude/skills/verify/`.
 
 ## Home repo
@@ -21,7 +20,7 @@ Shared rules live in Ben's home repo, [tounsoo/home](https://github.com/tounsoo/
 - `AGENTS.md` there: the memory split and the learnings ladder. A fact in this file overrides home.
 - `CLAUDE.md` there: the Claude-only lines. This repo's `CLAUDE.md` adapts them.
 - `standards/git.md` and `standards/pull-requests.md`
-- `playbooks/review-before-pr.md` and `playbooks/waiting-on-ci.md`. The **Repo lines** below fill those in.
+- `playbooks/pull-request.md`. The **Repo lines** below fill it in.
 
 `@tounsoo/input-number-mask` is a small React 19 library: two components (`InputNumberMask`, `InputNumberMaskContentEditable`) and two hooks (`useInputNumberMask`, `useContentEditableMask`), exported from `src/index.ts`. Storybook is the docs site and the browser test bed.
 
@@ -48,7 +47,7 @@ Prove every change with [`.claude/skills/verify/SKILL.md`](.claude/skills/verify
 
 ## Repo lines
 
-These fill the **Repo lines** in home's `playbooks/review-before-pr.md` and `playbooks/waiting-on-ci.md`.
+These fill the **Repo lines** in home's `playbooks/pull-request.md`.
 
 - Base branch: `main`.
 - Checks, in this order: `pnpm lint`, `pnpm typecheck`, `pnpm test:ci`, `pnpm check:self`, `pnpm build:lib`, `pnpm check:package`, `pnpm build-storybook`, `pnpm lint` again, then `node scripts/check-claude-docs.mjs` after `git fetch origin main`. The CI `Test` job runs `pnpm lint`, `pnpm test:ci`, `pnpm build:lib`, `pnpm check:package`, and, on a pull request, `pnpm build-storybook`. The `rule-checker` job runs `pnpm check:self`. Neither runs `pnpm typecheck` or the Claude docs script. Run the verify skill on the commit that ends the review round.
@@ -99,7 +98,7 @@ Tier: T0
 ## Agent files
 
 - `.claude/` holds only the `verify` skill and the brief template `.claude/task-prompt.md`.
-- This repo has no `.agents/playbooks/`. The weeds log is `.agents/weeds.tsv` and the suppression baseline is `.agents/suppression-baseline.json`. Appending a weeds row needs no yes. Repo-specific procedure stays in this file. Home's review and CI playbooks are read from the home checkout named above. They are not copied.
+- This repo has no `.agents/playbooks/`. The weeds log is `.agents/weeds.tsv` and the suppression baseline is `.agents/suppression-baseline.json`. Appending a weeds row needs no yes. Repo-specific procedure stays in this file. Home's pull request playbook is read from the home checkout named above. It is not copied.
 
 ## Where the tools look
 
