@@ -8,19 +8,20 @@ This file is for anyone changing `@tounsoo/input-number-mask`, including agents.
 - A thread opens a ready pull request into `main`, gets CI green, and has a Gemini 4 Neon review subagent review it, at most 3 rounds.
 - Mike, Ben's engineering lead bot, merges only on Ben's word. Threads never merge or force-push, and do not edit `AGENTS.md`, `CLAUDE.md` or `.claude/` outside a pull request Ben approves.
 - Threads may use `gh` and the GitHub MCP tools.
-- Matt Pocock's skills (mattpocock-skills) are the workflow skills. They come from the user's install, not this repo.
+- Matt Pocock's skills (mattpocock-skills) are the workflow skills. This repo does not vendor them. Every session, cloud or local, loads them from home: it finds home as **Home repo** below says and takes `mattpocock-skills:<name>` to mean home's `.claude/skills/<name>/SKILL.md` on `main`, then reads that file and follows it. Home is reachable in the Main Claude Code cloud environment (the default, used when a session names no environment): a session there clones or reads home and loads every Matt skill from that copy, and if it cannot, it stops and says so rather than skipping the skill or using the plugin. The installed mattpocock-skills plugin (as in T3 on Ben's machine) is a fallback only on a machine where none of those ways can read the file, which a Main-environment session never is. The prefix stays either way.
   - A thread calls these, always with the prefix: `mattpocock-skills:tdd`, `mattpocock-skills:diagnosing-bugs`, `mattpocock-skills:code-review`, `mattpocock-skills:pr`, `mattpocock-skills:prototype`, `mattpocock-skills:codebase-design`, `mattpocock-skills:grilling`, `mattpocock-skills:domain-modeling` and `mattpocock-skills:research`. Write `mattpocock-skills:code-review` in full, because Claude Code has a built-in `code-review` of its own.
+  - Pull requests run on two of these. A thread writes and rewrites every pull request body with `mattpocock-skills:pr`, and reviews and checks every pull request with `mattpocock-skills:code-review`, both loaded from home first, with the plugin as the fallback.
   - Ben or Mike types these as `/mattpocock-skills:<name>`: `grill-with-docs`, `to-spec`, `to-tickets`, `wayfinder`, `retro`, `implement`, `implement-spec`, `triage`, `setup-matt-pocock-skills` and `grill-me`. They are user-typed only, so a thread does not invoke them and does not claim it did.
   - Matt's set has no `verify` skill. This repo keeps its own in `.claude/skills/verify/`.
 
 ## Home repo
 
-Shared rules live in Ben's home repo, [tounsoo/home](https://github.com/tounsoo/home) (private). Use `/agent/repos/home` when that directory exists (a Cursor cloud environment). Otherwise use `~/repos/home` (a local session). Clone `https://github.com/tounsoo/home.git` there when it is missing. Only when neither path works, read the same files through `gh` or the GitHub MCP tools (owner `tounsoo`, repo `home`, branch `main`). Read them before opening or driving a pull request:
+Shared rules live in Ben's home repo, [tounsoo/home](https://github.com/tounsoo/home) (private). Use `/agent/repos/home` when that directory exists (a Cursor cloud environment, which is not the Claude Code Main environment). Otherwise use `~/repos/home` (a local session, or a Claude Code cloud session in the Main environment). Clone `https://github.com/tounsoo/home.git` there when it is missing. Only when neither path works, read the same files through `gh` or the GitHub MCP tools (owner `tounsoo`, repo `home`, branch `main`). Read them before opening or driving a pull request:
 
 - `AGENTS.md` there: the memory split and the learnings ladder. A fact in this file overrides home.
 - `CLAUDE.md` there: the Claude-only lines. This repo's `CLAUDE.md` adapts them.
 - `standards/git.md` and `standards/pull-requests.md`
-- `playbooks/review-before-pr.md` and `playbooks/waiting-on-ci.md`. The **Repo lines** below fill those in.
+- `playbooks/pull-request.md`. The **Repo lines** below fill it in.
 
 `@tounsoo/input-number-mask` is a small React 19 library: two components (`InputNumberMask`, `InputNumberMaskContentEditable`) and two hooks (`useInputNumberMask`, `useContentEditableMask`), exported from `src/index.ts`. Storybook is the docs site and the browser test bed.
 
@@ -47,7 +48,7 @@ Prove every change with [`.claude/skills/verify/SKILL.md`](.claude/skills/verify
 
 ## Repo lines
 
-These fill the **Repo lines** in home's `playbooks/review-before-pr.md` and `playbooks/waiting-on-ci.md`.
+These fill the **Repo lines** in home's `playbooks/pull-request.md`.
 
 - Base branch: `main`.
 - Checks, in this order: `pnpm lint`, `pnpm typecheck`, `pnpm test:ci`, `pnpm check:self`, `pnpm build:lib`, `pnpm check:package`, `pnpm build-storybook`, `pnpm lint` again, then `node scripts/check-claude-docs.mjs` after `git fetch origin main`. The CI `Test` job runs `pnpm lint`, `pnpm test:ci`, `pnpm build:lib`, `pnpm check:package`, and, on a pull request, `pnpm build-storybook`. The `rule-checker` job runs `pnpm check:self`. Neither runs `pnpm typecheck` or the Claude docs script. Run the verify skill on the commit that ends the review round.
@@ -98,7 +99,7 @@ Tier: T0
 ## Agent files
 
 - `.claude/` holds only the `verify` skill and the brief template `.claude/task-prompt.md`.
-- This repo has no `.agents/playbooks/`. The weeds log is `.agents/weeds.tsv` and the suppression baseline is `.agents/suppression-baseline.json`. Appending a weeds row needs no yes. Repo-specific procedure stays in this file. Home's review and CI playbooks are read from the home checkout named above. They are not copied.
+- This repo has no `.agents/playbooks/`. The weeds log is `.agents/weeds.tsv` and the suppression baseline is `.agents/suppression-baseline.json`. Appending a weeds row needs no yes. Repo-specific procedure stays in this file. Home's pull request playbook is read from the home checkout named above. It is not copied.
 
 ## Where the tools look
 
